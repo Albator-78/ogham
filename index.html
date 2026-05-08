@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ogham — Les Quatre Feux du Temps</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap');
+
+  :root {
+    --void:       #030a04;
+    --forest:     #071409;
+    --moss:       #1a3d1e;
+    --lichen:     #2e5e34;
+    --fern:       #4a7a4e;
+    --sage:       #7aaa7e;
+    --birch:      #d8e8d0;
+    --parchment:  #f0ead5;
+    --silver:     #c8d8c0;
+    --stone:      #8a9e88;
+    --bark:       #4a3828;
+    --amber:      #c8a84b;
+    --amber-pale: #e8d490;
+    --ember:      #8b3a00;
+
+    /* Couleurs saisonnières — modifiées dynamiquement par JS */
+    --saison-c1: #a8c8a0;
+    --saison-c2: #5a8a5e;
+    --saison-bg: rgba(20,60,24,0.15);
+    --saison-border: rgba(90,138,94,0.4);
+    --saison-glow: rgba(168,200,160,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cormorant Garamond', 'IM Fell English', serif;
+    background: var(--void);
+    color: var(--birch);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    transition: background 1.2s ease;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 90% 70% at 50% 0%,   #041508 0%, transparent 65%),
+      radial-gradient(ellipse 50% 40% at 10% 90%,  #071a08 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 60%,  #050f06 0%, transparent 60%),
+      radial-gradient(ellipse 30% 50% at 50% 100%, #0a1e0c 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* Lucioles saisonnières */
+  .particles {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 1; overflow: hidden;
+  }
+  .particle {
+    position: absolute; border-radius: 50%; opacity: 0;
+    animation: float-up linear infinite;
+  }
+  @keyframes float-up {
+    0%   { opacity: 0; transform: translateY(0) translateX(0) scale(0); }
+    15%  { opacity: 0.8; }
+    85%  { opacity: 0.1; }
+    100% { opacity: 0; transform: translateY(-100vh) translateX(var(--dx)) scale(0.3); }
+  }
+
+  .container {
+    position: relative; z-index: 2;
+    max-width: 900px; margin: 0 auto;
+    padding: 3rem 2rem 6rem;
+  }
+
+  /* ──── EN-TÊTE ──── */
+  header { text-align: center; margin-bottom: 3.5rem; animation: fade-in 1.4s ease both; }
+
+  .header-ogham {
+    display: block; font-size: 2.6rem; color: var(--sage);
+    letter-spacing: 0.7rem; margin-bottom: 1rem;
+    text-shadow: 0 0 30px rgba(122,170,126,0.5);
+    animation: pulse-forest 5s ease-in-out infinite;
+  }
+  @keyframes pulse-forest {
+    0%,100% { text-shadow: 0 0 20px rgba(122,170,126,0.3); }
+    50%      { text-shadow: 0 0 50px rgba(122,170,126,0.7), 0 0 100px rgba(122,170,126,0.2); }
+  }
+
+  h1 {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    color: var(--amber); letter-spacing: 0.12em; line-height: 1.3; margin-bottom: 0.5rem;
+  }
+  .subtitle {
+    font-size: 1rem; color: var(--stone); font-style: italic;
+    font-weight: 300; letter-spacing: 0.1em;
+  }
+
+  .ornament {
+    display: flex; align-items: center; gap: 1rem;
+    margin: 2rem 0; color: var(--lichen); opacity: 0.7;
+  }
+  .ornament::before,.ornament::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(to right, transparent, var(--lichen), transparent);
+  }
+  .ornament span { font-size: 1.2rem; color: var(--sage); }
+
+  /* ──── SAISIE ──── */
+  .input-section { animation: fade-in 1.2s ease 0.4s both; }
+  .input-label {
+    display: block; text-align: center; font-size: 0.88rem;
+    color: var(--stone); letter-spacing: 0.14em;
+    text-transform: uppercase; margin-bottom: 1.2rem; font-weight: 300;
+  }
+  .input-wrapper {
+    position: relative; display: flex;
+    border: 1px solid rgba(74,122,78,0.4);
+    background: rgba(7,20,9,0.85); backdrop-filter: blur(6px);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .input-wrapper:focus-within {
+    border-color: var(--fern);
+    box-shadow: 0 0 30px rgba(74,122,78,0.18), inset 0 0 15px rgba(74,122,78,0.05);
+  }
+  input[type="text"] {
+    flex: 1; padding: 1.1rem 1.5rem;
+    background: transparent; border: none; outline: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem; color: var(--parchment);
+    letter-spacing: 0.18em; caret-color: var(--sage);
+  }
+  input::placeholder { color: rgba(122,170,126,0.22); font-style: italic; }
+  button.translate-btn {
+    padding: 1.1rem 2rem;
+    background: linear-gradient(135deg, #1a3d1e, #2e5e34, #1a3d1e);
+    background-size: 200% 100%; border: none; cursor: pointer;
+    font-family: 'Cinzel Decorative', cursive; font-size: 0.72rem;
+    color: var(--birch); letter-spacing: 0.12em;
+    transition: all 0.4s ease; white-space: nowrap;
+  }
+  button.translate-btn:hover {
+    background-position: 100% 0; color: #fff;
+    box-shadow: 0 0 20px rgba(74,122,78,0.35);
+  }
+
+  .ogham-preview {
+    text-align: center; margin-top: 1.8rem; min-height: 4rem;
+    display: flex; align-items: center;
+    justify-content: center; gap: 0.15rem; flex-wrap: wrap;
+  }
+  .ogham-glyph {
+    display: inline-flex; flex-direction: column;
+    align-items: center; gap: 0.2rem;
+    opacity: 0; transform: translateY(10px);
+    animation: glyph-appear 0.3s ease forwards;
+  }
+  @keyframes glyph-appear { to { opacity: 1; transform: translateY(0); } }
+  .ogham-glyph .og {
+    font-size: 2.3rem; line-height: 1; color: var(--sage);
+    text-shadow: 0 0 14px rgba(122,170,126,0.45);
+    transition: text-shadow 0.3s;
+  }
+  .ogham-glyph:hover .og { text-shadow: 0 0 28px rgba(122,170,126,1); }
+  .ogham-glyph .lc { font-size: 0.6rem; color: var(--stone); letter-spacing: 0.1em; font-style: italic; }
+
+  /* ──── RÉSULTAT ──── */
+  .result-section { display: none; animation: reveal 0.9s ease both; }
+  .result-section.active { display: block; }
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ──── BANDEAU ──── */
+  .ogham-banner {
+    text-align: center; padding: 2.5rem 1.5rem;
+    background: linear-gradient(160deg, rgba(7,20,9,0.97), rgba(18,45,20,0.92));
+    border: 1px solid var(--saison-border);
+    border-top: 2px solid var(--saison-c2);
+    margin-bottom: 0; position: relative; overflow: hidden;
+    transition: border-color 0.8s ease;
+  }
+  .ogham-banner::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, var(--saison-bg) 0%, transparent 70%);
+    pointer-events: none; transition: background 0.8s ease;
+  }
+  .banner-latin {
+    font-size: 0.8rem; color: var(--stone);
+    letter-spacing: 0.38em; text-transform: uppercase;
+    margin-bottom: 0.6rem; font-style: italic;
+  }
+  .banner-feather {
+    font-size: clamp(2.2rem, 7vw, 4rem);
+    letter-spacing: 0.22em;
+    line-height: 1; display: block; margin-bottom: 0.8rem;
+    transition: color 0.8s, text-shadow 0.8s;
+    color: var(--saison-c1);
+    text-shadow: 0 0 35px var(--saison-glow), 0 0 70px var(--saison-glow);
+  }
+  .banner-feather .fm { color: var(--lichen); opacity: 0.5; }
+  .banner-phonetic {
+    font-size: 0.95rem; color: var(--stone);
+    font-style: italic; letter-spacing: 0.08em; margin-top: 0.3rem;
+  }
+
+  /* ──── PANNEAU SAISONNIER ──── */
+  .saison-panel {
+    border: 1px solid var(--saison-border);
+    border-top: none;
+    background: rgba(4,12,5,0.93);
+    padding: 0; margin-bottom: 2.5rem;
+    position: relative; overflow: hidden;
+    transition: border-color 0.8s ease;
+  }
+  .saison-panel::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, var(--saison-bg), transparent 60%);
+    pointer-events: none;
+  }
+
+  .saison-inner { padding: 2rem 2.5rem; position: relative; }
+
+  /* Roue de répartition */
+  .saison-top {
+    display: flex; align-items: flex-start;
+    gap: 2.5rem; flex-wrap: wrap; margin-bottom: 2rem;
+  }
+
+  .roue-wrap { flex-shrink: 0; }
+  .roue-title {
+    font-size: 0.68rem; color: var(--stone); letter-spacing: 0.12em;
+    text-transform: uppercase; font-style: italic;
+    text-align: center; margin-bottom: 0.8rem;
+  }
+
+  /* Barres de répartition */
+  .aicme-bars { flex: 1; min-width: 240px; }
+  .aicme-bar-row {
+    display: flex; align-items: center; gap: 0.8rem;
+    margin-bottom: 0.7rem;
+  }
+  .bar-label {
+    font-size: 0.7rem; color: var(--stone); width: 80px;
+    flex-shrink: 0; font-style: italic;
+    letter-spacing: 0.06em;
+  }
+  .bar-label strong { color: var(--birch); font-weight: 600; display: block; }
+  .bar-track {
+    flex: 1; height: 6px; background: rgba(255,255,255,0.06);
+    border-radius: 3px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 3px;
+    transition: width 0.9s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .bar-pct {
+    font-size: 0.68rem; color: var(--stone); width: 28px; text-align: right;
+    font-family: monospace;
+  }
+
+  /* Titre saisonnier */
+  .saison-fete {
+    display: flex; align-items: center; gap: 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding-bottom: 1.2rem; margin-bottom: 1.5rem;
+  }
+  .fete-glyph {
+    font-size: 3.5rem; line-height: 1; flex-shrink: 0;
+    transition: color 0.8s, text-shadow 0.8s;
+    color: var(--saison-c1);
+    text-shadow: 0 0 20px var(--saison-glow);
+    animation: pulse-saison 4s ease-in-out infinite;
+  }
+  @keyframes pulse-saison {
+    0%,100% { filter: brightness(1); }
+    50%      { filter: brightness(1.4); }
+  }
+  .fete-meta { flex: 1; }
+  .fete-name {
+    font-family: 'Cinzel Decorative', cursive; font-size: 1.1rem;
+    letter-spacing: 0.1em; margin-bottom: 0.3rem;
+    transition: color 0.8s; color: var(--saison-c1);
+  }
+  .fete-date {
+    font-size: 0.82rem; color: var(--stone); letter-spacing: 0.1em;
+    font-style: italic; margin-bottom: 0.2rem;
+  }
+  .fete-aicme {
+    font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 0.12rem 0.5rem; border-radius: 2px; display: inline-block;
+    background: var(--saison-bg); color: var(--saison-c2);
+    border: 1px solid var(--saison-border);
+    transition: all 0.8s;
+  }
+
+  /* Palette des couleurs saisonnières */
+  .fete-couleurs {
+    display: flex; gap: 0.4rem; align-items: center; margin-bottom: 1.2rem;
+  }
+  .couleur-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    flex-shrink: 0; box-shadow: 0 0 6px rgba(0,0,0,0.5);
+  }
+  .couleur-names {
+    font-size: 0.75rem; color: var(--stone); font-style: italic;
+    letter-spacing: 0.06em;
+  }
+
+  /* Poème saisonnier */
+  .fete-poeme {
+    font-size: 1.08rem; line-height: 2;
+    color: var(--parchment); font-weight: 300;
+    font-style: italic;
+    border-left: 2px solid var(--saison-c2);
+    padding-left: 1.2rem; margin-bottom: 1.4rem;
+    transition: border-color 0.8s;
+  }
+  .fete-poeme em {
+    font-style: normal; font-weight: 400;
+    transition: color 0.8s; color: var(--saison-c1);
+  }
+
+  /* Philosophie saisonnière */
+  .fete-philosophie {
+    font-size: 0.95rem; line-height: 1.85; color: var(--silver);
+    font-weight: 300;
+  }
+  .fete-philosophie strong {
+    color: var(--amber-pale); font-weight: 600;
+  }
+
+  /* Composantes — liste des feda par aicme */
+  .feda-breakdown {
+    display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.2rem;
+  }
+  .feda-chip {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    font-size: 0.75rem; padding: 0.2rem 0.5rem;
+    border-radius: 2px; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--stone); transition: all 0.3s;
+  }
+  .feda-chip.dominant {
+    border-color: var(--saison-border);
+    background: var(--saison-bg);
+    color: var(--birch);
+  }
+  .feda-chip .fc-og { font-size: 1.1rem; line-height: 1; }
+  .feda-chip .fc-nm { font-style: italic; }
+
+  /* ──── PIERRE OGHAMIQUE ──── */
+  .stone-wrap {
+    display: flex; justify-content: center;
+    margin: 0 0 2.5rem; gap: 3rem; flex-wrap: wrap; align-items: flex-start;
+  }
+  .ogham-stone { display: flex; flex-direction: column; align-items: center; }
+  .stone-label {
+    font-size: 0.68rem; color: var(--stone);
+    letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 0.8rem; font-style: italic;
+  }
+  .stone-body {
+    display: flex; align-items: center;
+    background: linear-gradient(180deg, #0d200f, #071409, #0d200f);
+    border: 1px solid rgba(74,122,78,0.3); border-radius: 4px 4px 0 0;
+    padding: 1.5rem 1.2rem; min-height: 180px;
+    box-shadow: 0 0 40px rgba(74,122,78,0.1), inset 0 0 30px rgba(0,0,0,0.5);
+  }
+  .stone-spine {
+    width: 3px;
+    background: linear-gradient(180deg, var(--saison-c2), var(--saison-c1), var(--saison-c2));
+    border-radius: 2px;
+    box-shadow: 0 0 10px var(--saison-glow);
+    align-self: stretch; min-height: 100%;
+    transition: background 0.8s, box-shadow 0.8s;
+  }
+  .stone-ogham-text {
+    writing-mode: vertical-lr; text-orientation: mixed;
+    font-size: 2rem; letter-spacing: 0.4rem;
+    padding: 0 0.8rem;
+    transform: rotate(180deg); line-height: 1;
+    color: var(--saison-c1); text-shadow: 0 0 12px var(--saison-glow);
+    transition: color 0.8s, text-shadow 0.8s;
+  }
+
+  /* ──── GRILLE DES FEDA ──── */
+  .fid-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1rem; margin-bottom: 2.5rem;
+  }
+  .fid-card {
+    border: 1px solid rgba(46,94,52,0.3);
+    background: rgba(7,20,9,0.88);
+    padding: 1.4rem; position: relative; overflow: hidden;
+    cursor: default; transition: all 0.35s ease;
+    animation: card-in 0.5s ease both;
+  }
+  .fid-card.is-dominant {
+    border-color: var(--saison-border);
+    box-shadow: 0 0 20px var(--saison-bg);
+  }
+  @keyframes card-in {
+    from { opacity: 0; transform: scale(0.88); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .fid-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(74,122,78,0.04), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .fid-card:hover { transform: translateY(-3px); }
+  .fid-card:hover::before { opacity: 1; }
+  .fid-card.is-dominant::before {
+    background: linear-gradient(135deg, var(--saison-bg), transparent);
+    opacity: 0.5;
+  }
+
+  .fid-header {
+    display: flex; align-items: center; gap: 0.9rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid rgba(46,94,52,0.25); padding-bottom: 0.8rem;
+  }
+  .fid-glyph {
+    font-size: 2.8rem; line-height: 1; min-width: 2.4rem;
+    color: var(--sage); text-shadow: 0 0 15px rgba(122,170,126,0.4);
+    transition: text-shadow 0.3s, color 0.8s;
+  }
+  .fid-card.is-dominant .fid-glyph {
+    color: var(--saison-c1);
+    text-shadow: 0 0 20px var(--saison-glow);
+  }
+  .fid-card:hover .fid-glyph { text-shadow: 0 0 30px rgba(122,170,126,0.9); }
+  .fid-names { flex: 1; }
+  .fid-name-irish {
+    font-family: 'Cinzel Decorative', cursive; font-size: 0.78rem;
+    color: var(--amber); letter-spacing: 0.1em;
+    display: block; margin-bottom: 0.2rem;
+  }
+  .fid-latin-letter {
+    font-size: 0.72rem; color: var(--stone); font-style: italic; letter-spacing: 0.08em;
+  }
+  .fid-phonetic {
+    font-size: 0.7rem; color: var(--fern); font-family: monospace;
+    background: rgba(46,94,52,0.2); padding: 0.12rem 0.3rem; border-radius: 2px;
+    align-self: flex-start; flex-shrink: 0;
+  }
+  .aicme-badge {
+    display: inline-block; font-size: 0.58rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--lichen);
+    border: 1px solid rgba(46,94,52,0.35); padding: 0.1rem 0.4rem;
+    border-radius: 2px; margin-bottom: 0.6rem;
+  }
+  .aicme-badge.is-dominant {
+    color: var(--saison-c2); border-color: var(--saison-border);
+    background: var(--saison-bg); transition: all 0.8s;
+  }
+  .fid-tree {
+    font-size: 0.8rem; color: var(--amber-pale); font-style: italic;
+    margin-bottom: 0.6rem; display: flex; align-items: baseline; gap: 0.4rem;
+  }
+  .fid-tree::before { content: '🌿'; font-style: normal; font-size: 0.72rem; flex-shrink: 0; }
+  .fid-etym {
+    font-size: 0.86rem; color: var(--silver); line-height: 1.65;
+    margin-bottom: 0.65rem; font-weight: 300;
+  }
+  .fid-etym em { color: var(--amber-pale); font-style: italic; }
+  .fid-symbol {
+    font-size: 0.85rem; color: var(--birch); line-height: 1.6;
+    font-style: italic; border-left: 2px solid var(--lichen);
+    padding-left: 0.75rem; opacity: 0.88;
+    transition: border-color 0.8s;
+  }
+  .fid-card.is-dominant .fid-symbol { border-color: var(--saison-c2); }
+
+  /* ──── LÉGENDE AICME ──── */
+  .aicme-legend {
+    border: 1px solid rgba(46,94,52,0.2);
+    background: rgba(7,20,9,0.7); padding: 1.5rem 2rem; margin-bottom: 2.5rem;
+  }
+  .aicme-legend-title {
+    font-family: 'Cinzel Decorative', cursive; font-size: 0.72rem;
+    color: var(--amber); letter-spacing: 0.15em; text-transform: uppercase;
+    text-align: center; margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .aicme-legend-title::before,.aicme-legend-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(to right, transparent, var(--lichen), transparent);
+  }
+  .aicme-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.45rem;
+  }
+  .aicme-item {
+    display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.8rem;
+  }
+  .aicme-item .og-sm { font-size: 1.2rem; color: var(--sage); }
+  .aicme-item .fid-n { color: var(--amber); font-size: 0.76rem; font-variant: small-caps; }
+  .aicme-item .fid-t { color: var(--stone); font-style: italic; font-size: 0.73rem; }
+
+  /* ──── ROUE DES SAISONS — SVG inline ──── */
+  .wheel-svg { width: 120px; height: 120px; }
+
+  footer {
+    text-align: center; margin-top: 5rem;
+    color: rgba(122,170,126,0.22); font-size: 0.75rem;
+    letter-spacing: 0.18em; font-style: italic;
+  }
+
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="particles" id="particles"></div>
+<div class="container">
+
+  <header>
+    <span class="header-ogham">᚛ᚁᚂᚃᚄᚅ᚜</span>
+    <h1>Les Quatre Feux du Temps</h1>
+    <p class="subtitle">Traducteur Oghamique · Aicme & Fêtes Celtiques · Philosophie Saisonnière</p>
+  </header>
+
+  <div class="ornament"><span>✦</span></div>
+
+  <div class="input-section">
+    <label class="input-label" for="wordInput">Inscrivez un nom, un mot latin ou celtique</label>
+    <div class="input-wrapper">
+      <input type="text" id="wordInput"
+        placeholder="Druide… Arnauld… Brigid…"
+        maxlength="40" autocomplete="off" spellcheck="false" />
+      <button class="translate-btn" onclick="translateWord()">Traduire</button>
+    </div>
+    <div class="ogham-preview" id="oghamPreview"></div>
+  </div>
+
+  <div class="result-section" id="result"></div>
+
+  <div class="ornament" style="margin-top:3rem"><span>✦</span></div>
+
+  <div class="aicme-legend">
+    <div class="aicme-legend-title">Tableau des feda — Beth-Luis-Nion</div>
+    <div class="aicme-grid" id="aicmeGrid"></div>
+  </div>
+
+  <footer>
+    ᚁ Beithe · ᚆ hÚatha · ᚋ Muine · ᚐ Ailme — Quatre Aicme · Quatre Feux · Quatre Saisons
+  </footer>
+</div>
+
+<script>
+// ============================================================
+// QUATRE SAISONS — PHILOSOPHIES ET POÈMES PAR AICME
+// ============================================================
+const SAISONS = {
+
+  B: {
+    fete: 'Beltaine',
+    date: '1er mai — Seuil de l\'été',
+    glyph: 'ᚁ',
+    emoji: '🔥',
+    couleurs: [
+      { hex:'#c8f0a0', nom:'Vert Mai' },
+      { hex:'#f5d070', nom:'Or de Flamme' },
+      { hex:'#ff9060', nom:'Feu Beltaine' },
+      { hex:'#ffffff', nom:'Blanc d\'Aubépine' },
+    ],
+    c1: '#a8e888', c2: '#5aa85e',
+    bg: 'rgba(80,160,80,0.12)',
+    border: 'rgba(100,180,100,0.4)',
+    glow: 'rgba(168,232,136,0.3)',
+    barColor: '#6abe5e',
+    particle: '#a8e888',
+    poeme: `Les feux sont allumés sur chaque colline —
+entre eux passe le bétail, <em>purifié</em>.
+Le seuil est franchi, le printemps <em>consume</em>
+ce qui fut hiver, et le monde renaît <em>entier</em>.`,
+    philosophie: `<strong>Beltaine</strong> est le grand passage : de la moitié sombre de l\'année à sa moitié lumineuse. Les deux feux allumés entre lesquels passaient hommes et bêtes symbolisent la purification par le feu sacré — <em>teine bheo</em>, le feu vivant obtenu par friction. C\'est l\'Aicme des arbres dont le bois s\'embrase : <strong>Bouleau</strong> qui naît premier, <strong>Sorbier</strong> qui brûle rouge, <strong>Frêne</strong> dont les druides tiraient l\'étincelle initiale. La sève est à son sommet, le voile entre les mondes s\'amincit une seconde fois, après Samhain — mais ici la force est érotique, créatrice, solaire. L\'Autre Monde affleure non par la crainte mais par la <em>joie</em>.`
+  },
+
+  H: {
+    fete: 'Lughnasadh',
+    date: '1er août — Assemblée de Lugh',
+    glyph: 'ᚆ',
+    emoji: '🌾',
+    couleurs: [
+      { hex:'#e8c840', nom:'Or des Blés' },
+      { hex:'#c87820', nom:'Ambre de Moisson' },
+      { hex:'#d87840', nom:'Ocre de Terre' },
+      { hex:'#f8e898', nom:'Paille Séchée' },
+    ],
+    c1: '#e8c840', c2: '#c87820',
+    bg: 'rgba(200,160,40,0.1)',
+    border: 'rgba(220,180,60,0.4)',
+    glow: 'rgba(232,200,64,0.3)',
+    barColor: '#c8a030',
+    particle: '#e8c840',
+    poeme: `Lugh lève sa lance sur les collines en fête —
+le premier pain est rompu, <em>offert aux dieux</em>.
+La moisson consacrée est aussi <em>sacrifice</em> :
+ce qui fut semence meurt <em>pour que d\'autres vivent</em>.`,
+    philosophie: `<strong>Lughnasadh</strong> est la fête de la maturité accomplie et du sacrifice consenti. Lugh, dieu solaire et maître des arts, institua ces assemblées (<em>Óenach</em>) en mémoire de sa mère nourricière. L\'Aicme hÚatha regroupe les arbres de l\'épreuve et du discernement : le <strong>Chêne</strong> royal (<em>Dair</em>, racine même du mot <em>Druide</em>), le <strong>Houx</strong> de l\'endurance hivernale (<em>Tinne</em>), le <strong>Noisetier</strong> de la sagesse accumulée (<em>Coll</em>). La moisson exige que l\'on tranche — la faucille sépare le grain de la tige. <em>Tout accomplissement implique une coupe</em>. Ce qui est récolté doit être remercié par le don de la première gerbe au feu.`
+  },
+
+  M: {
+    fete: 'Samhain',
+    date: '1er novembre — Ouverture du Sid',
+    glyph: 'ᚋ',
+    emoji: '🌑',
+    couleurs: [
+      { hex:'#2a0a3a', nom:'Pourpre Nuit' },
+      { hex:'#6a1a3a', nom:'Rouge Sang' },
+      { hex:'#c0c8d8', nom:'Argent Lunaire' },
+      { hex:'#0a0a0a', nom:'Noir Absolu' },
+    ],
+    c1: '#c888c8', c2: '#6a3a8a',
+    bg: 'rgba(100,40,120,0.12)',
+    border: 'rgba(140,80,160,0.4)',
+    glow: 'rgba(200,136,200,0.25)',
+    barColor: '#8a50a8',
+    particle: '#b878c8',
+    poeme: `Le voile est levé — les <em>Sídhe</em> s\'ouvrent.
+Les morts reviennent s\'asseoir parmi nous.
+La veilleuse est posée sur le seuil : <em>guide</em>
+pour ceux qui cherchent leur chemin <em>de retour</em>.`,
+    philosophie: `<strong>Samhain</strong> est la nuit hors du temps, le grand carrefour entre les années. La frontière entre les vivants et les morts, entre ce monde et <em>Tír na nÓg</em>, disparaît. L\'Aicme Muine rassemble les plantes de la transformation : la <strong>Vigne-Ronce</strong> (<em>Muin</em>) dont le sens dissimulé n\'est livré qu\'aux initiés, le <strong>Lierre</strong> (<em>Gort</em>) qui pousse en spirale sur le corps des arbres morts, le <strong>Sureau</strong> (<em>Ruis</em>) rouge-sang des passages, et le <strong>Prunellier</strong> (<em>Straif</em>), force noire inévitable. Toutes ces plantes poussent sur les lisières, dans les lieux entre — haies, fossés, berges sombres. Elles sont les plantes du seuil, de la transformation radicale, de ce qui <em>ne peut être évité</em>.`
+  },
+
+  A: {
+    fete: 'Imbolc',
+    date: '1er février — Retour de la Lumière',
+    glyph: 'ᚐ',
+    emoji: '❄️',
+    couleurs: [
+      { hex:'#f0f4f8', nom:'Blanc Neige' },
+      { hex:'#d8e8f8', nom:'Argent Givre' },
+      { hex:'#f8f0c0', nom:'Or Pâle du Matin' },
+      { hex:'#c0e8d0', nom:'Vert Perce-neige' },
+    ],
+    c1: '#c8e8f0', c2: '#70a8c0',
+    bg: 'rgba(100,160,200,0.1)',
+    border: 'rgba(140,190,220,0.4)',
+    glow: 'rgba(200,232,240,0.3)',
+    barColor: '#7ab8d0',
+    particle: '#c8e8f8',
+    poeme: `Les jours allongent d\'un pas de corbeau —
+<em>perceptible</em> seulement à qui sait regarder.
+Brigid pose sa cape blanche sur l\'herbe gelée :
+demain, sous la neige, <em>la brebis donnera son lait</em>.`,
+    philosophie: `<strong>Imbolc</strong> signifie en vieil irlandais « dans le ventre » — <em>i mbolg</em> : les brebis portent leurs agneaux, la terre porte en elle sa résurrection encore invisible. Fête de Brigid, triple déesse de la forge, de la guérison et de la poésie, Imbolc célèbre le retour timide de la lumière. L\'Aicme Ailme regroupe les arbres qui <em>voient tout sans jamais perdre leurs aiguilles</em> : le <strong>Pin</strong> qui voit l\'hiver de là-haut (<em>Ailm</em>), l\'<strong>Ajonc</strong> qui fleurit même sous la neige (<em>Onn</em>), la <strong>Bruyère</strong> des landes grises (<em>Ur</em>), le <strong>Tremble</strong> frémissant (<em>Edad</em>), l\'<strong>If</strong> millénaire (<em>Idad</em>). Ce sont les arbres de la <em>patience lumineuse</em> : ils portent la mémoire de ce qui ne meurt pas, même dans les ténèbres les plus longues.`
+  }
+};
+
+// ============================================================
+// BASE DE DONNÉES OGHAM — avec code aicme
+// ============================================================
+const OGHAM_DB = {
+  // Aicme B (Beithe) = Beltaine
+  b:  { ogham:'ᚁ', name:'Beith',   aicmeCode:'B', aicme:'Aicme Beithe — Beltaine',   oldIrish:'Beth',   phonetic:'/bʲ/',   tree:'Bouleau (Betula pendula)',          etymology:'Vieil irlandais <em>bethe</em> « bouleau », proto-celtique <em>*betuā</em>. Racine indo-européenne <em>*bʰeh₂g-</em> « brillant, lumineux ». Cognats : latin <em>betula</em>, gaulois <em>betua</em>.',                                                                          symbol:'Purification, commencement. Premier fid — arbre du nouveau départ. Les druides balayaient le nemeton de rameaux de bouleau avant toute cérémonie.' },
+  l:  { ogham:'ᚂ', name:'Luis',    aicmeCode:'B', aicme:'Aicme Beithe — Beltaine',   oldIrish:'Luis',   phonetic:'/lˠ/',   tree:'Sorbier des oiseleurs (Sorbus aucuparia)', etymology:'Vieil irlandais <em>luis</em> — double sens : « flamme » (<em>lue</em>) et « plante » (<em>lus</em>). Connexion avec le proto-celtique <em>*lux-</em> « lumière ».',                                                               symbol:'Protection contre les enchantements, vision intérieure. Rameaux fixés aux portes pour repousser les spectres — plante des passages gardés.' },
+  f:  { ogham:'ᚃ', name:'Fearn',   aicmeCode:'B', aicme:'Aicme Beithe — Beltaine',   oldIrish:'Fern',   phonetic:'/fˠ/·/v/',tree:'Aulne glutineux (Alnus glutinosa)',    etymology:'Vieil irlandais <em>fern</em> « aulne », proto-celtique <em>*verno-</em>, indo-européen <em>*wer-</em> « eau, humide ». Cognats : gallois et breton <em>gwern</em>.',                                                              symbol:'Pont entre deux rives, guidance, bouclier. L\'aulne pousse à l\'exacte jonction terre-eau — lieu liminaire, passage entre les mondes.' },
+  v:  { ogham:'ᚃ', name:'Fearn',   aicmeCode:'B', aicme:'Aicme Beithe — Beltaine',   oldIrish:'Fern',   phonetic:'/v/→Fearn',tree:'Aulne glutineux (Alnus glutinosa)',  etymology:'V est rendu par <em>Fearn</em> — /v/ et /f/ sont la même <em>fid</em> dans le système primitif. Proto-celtique <em>*verno-</em>.',                                                                                                   symbol:'Guidance, passage. L\'aulne dont le bois ne pourrit pas dans l\'eau — fondations des ponts sacrés.' },
+  s:  { ogham:'ᚄ', name:'Sail',    aicmeCode:'B', aicme:'Aicme Beithe — Beltaine',   oldIrish:'Sail',   phonetic:'/sˠ/',   tree:'Saule blanc (Salix alba)',              etymology:'Vieil irlandais <em>sail</em> « saule », proto-celtique <em>*salix</em>. Racine <em>*sel-</em> « couler, eau ».',                                                                                                                        symbol:'Lune, eaux lunaires, prophétie par le rêve. L\'écorce de saule (<em>salicine</em>) entrait dans les préparations visionnaires druides.' },
+  n:  { ogham:'ᚅ', name:'Nion',    aicmeCode:'B', aicme:'Aicme Beithe — Beltaine',   oldIrish:'Nin',    phonetic:'/nˠ/',   tree:'Frêne commun (Fraxinus excelsior)',     etymology:'Vieil irlandais <em>nin</em> — double sens : « frêne » ET « lettre, signe gravé ». L\'écriture porte le nom de l\'arbre. Connexion profonde entre arbre et langage sacré.',                                                       symbol:'Axe du monde celtique, connexion verticale des trois royaumes. Le frêne relie eaux souterraines, terre et ciel — analogue de l\'Yggdrasil nordique.' },
+  // Aicme H (hÚatha) = Lughnasadh
+  h:  { ogham:'ᚆ', name:'Huath',   aicmeCode:'H', aicme:'Aicme hÚatha — Lughnasadh',oldIrish:'Huath',  phonetic:'/h/',    tree:'Aubépine (Crataegus monogyna)',         etymology:'Vieil irlandais <em>úath</em> « peur, exécration ». Le nom lui-même est une mise en garde : cette lettre ouvre sur ce qui est redoutable.',                                                                                         symbol:'Épreuve, purification par la peur. L\'aubépine sacrée de Bealtaine — ni feu, ni outil ne peut en être tiré sans offense grave.' },
+  d:  { ogham:'ᚇ', name:'Dair',    aicmeCode:'H', aicme:'Aicme hÚatha — Lughnasadh',oldIrish:'Dair',   phonetic:'/dˠ/',   tree:'Chêne pédonculé (Quercus robur)',       etymology:'Vieil irlandais <em>dair</em> « chêne », proto-celtique <em>*daru-</em>, indo-européen <em>*dóru</em> « arbre solide ». Cognats : grec <em>drûs</em>, sanskrit <em>dāru</em>. <em>Dair</em> → <em>Druide</em> (<em>*dru-wid-</em>).',    symbol:'Royauté sacrée, force endurante, axe du nemeton. Le chêne est l\'arbre central du sanctuaire druidique — le gui qui y pousse est la plante la plus sacrée.' },
+  t:  { ogham:'ᚈ', name:'Tinne',   aicmeCode:'H', aicme:'Aicme hÚatha — Lughnasadh',oldIrish:'Tinne',  phonetic:'/tˠ/',   tree:'Houx commun (Ilex aquifolium)',         etymology:'Vieil irlandais <em>tinne</em> « barre de métal rougi, tison ». Connexion avec le feu forgeron. Proto-celtique <em>*tenn-</em> « couper ».',                                                                                        symbol:'Défi, endurance. Le houx toujours vert sous la neige — la force qui persiste dans les ténèbres les plus longues.' },
+  c:  { ogham:'ᚉ', name:'Coll',    aicmeCode:'H', aicme:'Aicme hÚatha — Lughnasadh',oldIrish:'Coll',   phonetic:'/kˠ/',   tree:'Noisetier (Corylus avellana)',          etymology:'Vieil irlandais <em>coll</em>, proto-celtique <em>*coslo-</em>. Les noisettes tombant dans la Source de Connaissance (<em>Tobar Segais</em>) avalées par le Saumon de Science.',                                                   symbol:'Sagesse (<em>imbas</em>), poésie inspirée. Neuf noisetiers entourent la source primordiale — baguette du divinatoire.' },
+  k:  { ogham:'ᚉ', name:'Coll',    aicmeCode:'H', aicme:'Aicme hÚatha — Lughnasadh',oldIrish:'Coll',   phonetic:'/k/→Coll',tree:'Noisetier (Corylus avellana)',          etymology:'K est rendu par <em>Coll</em> — /k/ est la valeur phonétique de Coll. Même racine proto-celtique <em>*coslo-</em>.',                                                                                                               symbol:'Sagesse druidique, inspiration poétique.' },
+  q:  { ogham:'ᚊ', name:'Quert',   aicmeCode:'H', aicme:'Aicme hÚatha — Lughnasadh',oldIrish:'Cert',   phonetic:'/kʷ/',   tree:'Pommier sauvage (Malus sylvestris)',    etymology:'Vieil irlandais <em>quert / cert</em>. La pomme d\'<em>Avalon</em> (<em>*abal</em>) — île des Pommiers en est la résonance mythique.',                                                                                            symbol:'Beauté, choix, Île des Pommiers (<em>Emain Ablach</em>). La pomme ouvre la porte de l\'Autre Monde dans les <em>immrama</em>.' },
+  // Aicme M (Muine) = Samhain
+  m:  { ogham:'ᚋ', name:'Muin',    aicmeCode:'M', aicme:'Aicme Muine — Samhain',     oldIrish:'Muin',   phonetic:'/mˠ/',   tree:'Vigne / Ronce (Vitis / Rubus)',        etymology:'Vieil irlandais <em>muin</em> — double sens initiatique : « nuque » et « ruse cachée ». La tradition bardique préservait cette ambiguïté comme clef ésotérique.',                                                              symbol:'Introspection, profondeur cachée. Ce fid représente ce qui doit être cueilli avec patience — la vérité qui se dérobe.' },
+  g:  { ogham:'ᚌ', name:'Gort',    aicmeCode:'M', aicme:'Aicme Muine — Samhain',     oldIrish:'Gort',   phonetic:'/ɡ/',    tree:'Lierre (Hedera helix)',                 etymology:'Vieil irlandais <em>gort</em> « champ cultivé, jardin clos ». Le lierre comme image du champ de l\'âme.',                                                                                                                       symbol:'Ténacité, croissance spiralée. Le lierre grimpe en spirales — l\'initié qui progresse à travers les épreuves de façon non-linéaire.' },
+  ng: { ogham:'ᚍ', name:'Ngéadal', aicmeCode:'M', aicme:'Aicme Muine — Samhain',     oldIrish:'Ngétal', phonetic:'/ŋʲ/',   tree:'Roseau / Fougère',                     etymology:'Vieil irlandais <em>ngétal</em> « blessure » mais aussi « guérison ». Le roseau coupe comme une lame et guérit comme cataplasme — paradoxe thérapeutique.',                                                                  symbol:'Guérison par la blessure consentie. Les druides-médecins (<em>liaig</em>) purifiaient par le roseau.' },
+  z:  { ogham:'ᚎ', name:'Straif',  aicmeCode:'M', aicme:'Aicme Muine — Samhain',     oldIrish:'Straif', phonetic:'/z/·/s/',tree:'Prunellier noir (Prunus spinosa)',      etymology:'Vieil irlandais <em>straif</em> — lettre des forces incontournables. Connexion avec <em>strífr</em> vieux norrois « conflit inévitable ».',                                                                                        symbol:'Destin impitoyable, épine qui protège le fruit. Ce qui vient quoi qu\'on fasse — l\'aspect du réel qui résiste à la volonté.' },
+  r:  { ogham:'ᚏ', name:'Ruis',    aicmeCode:'M', aicme:'Aicme Muine — Samhain',     oldIrish:'Ruis',   phonetic:'/rˠ/',   tree:'Sureau noir (Sambucus nigra)',          etymology:'Vieil irlandais <em>ruis</em> « rouge, rougeur ». Le sureau : sang, transformation, fermentation. Proto-celtique <em>*roudi-</em> « rouge ».',                                                                                   symbol:'Transformation radicale, fin de cycle. Arbre des transitions : naissance, mort, métamorphose. Baies rouge-noir — sang de la renaissance.' },
+  // Aicme A (Ailme) = Imbolc
+  a:  { ogham:'ᚐ', name:'Ailm',    aicmeCode:'A', aicme:'Aicme Ailme — Imbolc',      oldIrish:'Ailm',   phonetic:'/aː/',   tree:'Sapin / Pin (Abies / Pinus)',          etymology:'Vieil irlandais <em>ailm</em> « conifère, pin ». Selon le <em>Calder</em>, <em>ailm</em> est aussi le premier cri du nouveau-né — premier son humain, première lettre de l\'aicme.',                                           symbol:'Clarté, perspective élevée. Le conifère qui ne perd jamais ses aiguilles voit ce que les arbres caducs ne voient plus en hiver.' },
+  o:  { ogham:'ᚑ', name:'Onn',     aicmeCode:'A', aicme:'Aicme Ailme — Imbolc',      oldIrish:'Onn',    phonetic:'/ɔ/',    tree:'Ajonc (Ulex europaeus)',                etymology:'Vieil irlandais <em>onn</em> « ajonc, genêt épineux », proto-celtique <em>*onno-</em>.',                                                                                                                                       symbol:'Vitalité solaire persistante. L\'ajonc fleurit en toute saison, même sous la neige — la lumière qui refuse de s\'éteindre.' },
+  u:  { ogham:'ᚒ', name:'Ur',      aicmeCode:'A', aicme:'Aicme Ailme — Imbolc',      oldIrish:'Úr',     phonetic:'/uː/',   tree:'Bruyère / Gui (Calluna / Viscum)',      etymology:'Vieil irlandais <em>úr</em> « frais, vert, humide », proto-celtique <em>*owro-</em> « rosée matinale ».',                                                                                                                       symbol:'Rêves, monde des <em>Sídhe</em>. La bruyère pousse là où le voile s\'amincit — landes entre deux mondes.' },
+  w:  { ogham:'ᚒ', name:'Ur',      aicmeCode:'A', aicme:'Aicme Ailme — Imbolc',      oldIrish:'Úr',     phonetic:'/w/→Úr', tree:'Bruyère (Calluna vulgaris)',            etymology:'W se transcrit par <em>Úr</em> — /u/ et /w/ non distingués dans l\'ogham primitif.',                                                                                                                                              symbol:'Landes sauvages, intuition nocturne, passage aux <em>Sídhe</em>.' },
+  e:  { ogham:'ᚓ', name:'Edad',    aicmeCode:'A', aicme:'Aicme Ailme — Imbolc',      oldIrish:'Édad',   phonetic:'/eː/',   tree:'Tremble (Populus tremula)',             etymology:'Vieil irlandais <em>edad</em>. Proto-celtique <em>*eti-</em> « encore, de nouveau ». Le tremble dont les feuilles frémissent sans vent perceptible.',                                                                          symbol:'Endurance, sensibilité aux forces invisibles. Les feuilles tremblent toujours — être en permanence à l\'écoute de ce qui ne se voit pas.' },
+  i:  { ogham:'ᚔ', name:'Idad',    aicmeCode:'A', aicme:'Aicme Ailme — Imbolc',      oldIrish:'Idad',   phonetic:'/iː/',   tree:'If commun (Taxus baccata)',             etymology:'Vieil irlandais <em>idad / ibar</em> « if », proto-celtique <em>*eburos</em>. Cognats : gallois <em>yw</em>, gaulois <em>Eburovices</em>.',                                                                                     symbol:'Mort et renaissance, éternité vivante. L\'if vit 5 000 ans — gardien des cimetières, dépositaire de la mémoire des générations.' },
+  j:  { ogham:'ᚔ', name:'Idad',    aicmeCode:'A', aicme:'Aicme Ailme — Imbolc',      oldIrish:'Idad',   phonetic:'/j/→Idad',tree:'If commun (Taxus baccata)',            etymology:'J rendu par <em>Idad</em> (valeur /i/ ou /j/) — distinction non systématique dans les manuscrits insulaires.',                                                                                                                  symbol:'Longévité extrême, mémoire de la forêt, pont vers les ancêtres.' },
+  y:  { ogham:'ᚔ', name:'Idad',    aicmeCode:'A', aicme:'Aicme Ailme — Imbolc',      oldIrish:'Idad',   phonetic:'/j/→Idad',tree:'If commun (Taxus baccata)',            etymology:'Y transcrit par <em>Idad</em> — valeur /i/ ou /j/. L\'if comme lettre finale symbolise la profondeur temporelle.',                                                                                                               symbol:'Éternité, toujours-vert à travers les siècles.' },
+  // Forfeda
+  p:  { ogham:'ᚚ', name:'Peith',   aicmeCode:'A', aicme:'Forfeda — Imbolc (assoc.)', oldIrish:'Peith',  phonetic:'/p/',    tree:'Fusain d\'Europe (Euonymus europaeus)',etymology:'Forfeda — lettre tardive. /p/ était absent du proto-celtique insulaire. Son introduction signale un contact avec le latin ou le brythonique.',                                                                                      symbol:'Ouverture à l\'étranger, emprunt fécond — ce que l\'on reçoit d\'une autre tradition.' },
+  x:  { ogham:'ᚙ', name:'Emancholl',aicmeCode:'H', aicme:'Forfeda — Lughnasadh (assoc.)',oldIrish:'Emancholl',phonetic:'/x/·/k/', tree:'Double Noisetier (Corylus, forme double)',etymology:'Vieil irlandais <em>emancholl</em> « double noisette ». Forfeda pour /x/ ou /ch/ — deux troncs issus d\'une même racine.',                                                                                               symbol:'Double nature transcendée, paradoxe résolu. Deux arbres de sagesse confondus en un seul être.' },
+};
+
+// ============================================================
+// TRADUCTION
+// ============================================================
+function translateText(text) {
+  const result = [];
+  const lower = text.toLowerCase().replace(/[^a-z]/g, '');
+  let i = 0;
+  while (i < lower.length) {
+    const bigram = lower.slice(i, i+2);
+    if (bigram === 'ng' && OGHAM_DB['ng']) { result.push({ letter:'ng', ...OGHAM_DB['ng'] }); i+=2; }
+    else if (bigram === 'ea' && OGHAM_DB['ea']) { result.push({ letter:'ea', ...OGHAM_DB['ea'] }); i+=2; }
+    else {
+      const c = lower[i];
+      if (OGHAM_DB[c]) result.push({ letter:c, ...OGHAM_DB[c] });
+      i++;
+    }
+  }
+  return result;
+}
+
+function countAicme(feda) {
+  const counts = { B:0, H:0, M:0, A:0 };
+  feda.forEach(f => { if (counts[f.aicmeCode] !== undefined) counts[f.aicmeCode]++; });
+  return counts;
+}
+
+function getDominant(counts) {
+  return Object.entries(counts).sort((a,b) => b[1]-a[1])[0][0];
+}
+
+// ============================================================
+// APERÇU TEMPS RÉEL
+// ============================================================
+document.getElementById('wordInput').addEventListener('input', function() {
+  const preview = document.getElementById('oghamPreview');
+  const val = this.value.trim();
+  if (!val) { preview.innerHTML = ''; return; }
+  const feda = translateText(val);
+  preview.innerHTML = feda.map((f, i) =>
+    `<span class="ogham-glyph" style="animation-delay:${i*0.05}s" title="${f.name} — ${f.tree}">
+      <span class="og">${f.ogham}</span>
+      <span class="lc">${f.letter.toUpperCase()}</span>
+    </span>`
+  ).join('');
+});
+document.getElementById('wordInput').addEventListener('keydown', e => { if (e.key==='Enter') translateWord(); });
+
+// ============================================================
+// APPLIQUER LES COULEURS SAISONNIÈRES
+// ============================================================
+function applySeasonTheme(code) {
+  const s = SAISONS[code];
+  const root = document.documentElement;
+  root.style.setProperty('--saison-c1', s.c1);
+  root.style.setProperty('--saison-c2', s.c2);
+  root.style.setProperty('--saison-bg', s.bg);
+  root.style.setProperty('--saison-border', s.border);
+  root.style.setProperty('--saison-glow', s.glow);
+  // Recolorer les particules
+  document.querySelectorAll('.particle').forEach(p => {
+    p.style.background = s.particle;
+    p.style.boxShadow = `0 0 6px 2px ${s.particle}`;
+  });
+}
+
+// ============================================================
+// ROUE DES SAISONS — SVG
+// ============================================================
+function buildWheelSVG(counts, total, dominant) {
+  const cx = 60, cy = 60, r = 48, ri = 28;
+  const order = ['B','H','M','A'];
+  const labels = { B:'Beltaine', H:'Lughnasadh', M:'Samhain', A:'Imbolc' };
+  const cols = {
+    B: '#6abe5e', H: '#c8a030', M: '#8a50a8', A: '#7ab8d0'
+  };
+  let paths = '';
+  let startAngle = -Math.PI / 2;
+  const TAU = Math.PI * 2;
+  order.forEach(code => {
+    const pct = total ? (counts[code] / total) : 0.25;
+    const angle = pct * TAU || 0.001;
+    const endAngle = startAngle + angle;
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    const xi1 = cx + ri * Math.cos(startAngle);
+    const yi1 = cy + ri * Math.sin(startAngle);
+    const xi2 = cx + ri * Math.cos(endAngle);
+    const yi2 = cy + ri * Math.sin(endAngle);
+    const large = angle > Math.PI ? 1 : 0;
+    const opacity = code === dominant ? 1 : 0.38;
+    const stroke = code === dominant ? '#fff2' : 'none';
+    paths += `<path d="M${xi1},${yi1} L${x1},${y1} A${r},${r} 0 ${large} 1 ${x2},${y2} L${xi2},${yi2} A${ri},${ri} 0 ${large} 0 ${xi1},${yi1} Z"
+      fill="${cols[code]}" opacity="${opacity}" stroke="${stroke}" stroke-width="1"/>`;
+    // Glyphe
+    const midA = startAngle + angle/2;
+    const gx = cx + (r + ri)/2 * Math.cos(midA) - 7;
+    const gy = cy + (r + ri)/2 * Math.sin(midA) + 7;
+    paths += `<text x="${gx}" y="${gy}" font-size="13" opacity="${opacity}" fill="white">${SAISONS[code].glyph}</text>`;
+    startAngle = endAngle;
+  });
+  // Centre
+  const s = SAISONS[dominant];
+  paths += `<circle cx="${cx}" cy="${cy}" r="${ri-4}" fill="#0a150b" stroke="${s.c2}" stroke-width="1.5"/>
+            <text x="${cx}" y="${cy+8}" text-anchor="middle" font-size="20" fill="${s.c1}">${s.glyph}</text>`;
+  return `<svg class="wheel-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${paths}</svg>`;
+}
+
+// ============================================================
+// TRADUCTION PRINCIPALE
+// ============================================================
+function translateWord() {
+  const word = document.getElementById('wordInput').value.trim();
+  if (!word) return;
+  const feda = translateText(word);
+  if (!feda.length) return;
+
+  const oghamStr = feda.map(f => f.ogham).join('');
+  const counts = countAicme(feda);
+  const total = feda.length;
+  const dominant = getDominant(counts);
+  const s = SAISONS[dominant];
+
+  applySeasonTheme(dominant);
+
+  // Dédoublonnage pour les cartes
+  const seen = new Set();
+  const uniqueFeda = feda.filter(f => { const k = f.name; if(seen.has(k)) return false; seen.add(k); return true; });
+
+  const phoneticStr = uniqueFeda.map(f => f.phonetic).join(' · ');
+
+  // ── Bandeau principal
+  const bannerHtml = `
+    <div class="ogham-banner">
+      <div class="banner-latin">${word.toUpperCase()}</div>
+      <span class="banner-feather"><span class="fm">᚛</span>${oghamStr}<span class="fm">᚜</span></span>
+      <div class="banner-phonetic">— ${phoneticStr} —</div>
+    </div>`;
+
+  // ── Panneau saisonnier
+  const wheelSVG = buildWheelSVG(counts, total, dominant);
+
+  // Barres par aicme
+  const orderAicme = ['B','H','M','A'];
+  const namesAicme = { B:'Aicme Beithe', H:'Aicme hÚatha', M:'Aicme Muine', A:'Aicme Ailme' };
+  const fetesAicme = { B:'Beltaine', H:'Lughnasadh', M:'Samhain', A:'Imbolc' };
+  const colsAicme  = { B:'#6abe5e', H:'#c8a030', M:'#8a50a8', A:'#7ab8d0' };
+  const barsHtml = orderAicme.map(code => {
+    const pct = total ? Math.round((counts[code]/total)*100) : 0;
+    const isDom = code === dominant;
+    return `<div class="aicme-bar-row">
+      <div class="bar-label">
+        <strong>${fetesAicme[code]}</strong>
+        ${namesAicme[code]}
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:0%;background:${colsAicme[code]};opacity:${isDom?1:0.5}"
+          data-pct="${pct}"></div>
+      </div>
+      <div class="bar-pct">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  // Chips feda par présence/aicme
+  const chipsHtml = `<div class="feda-breakdown">
+    ${feda.map(f => `<span class="feda-chip ${f.aicmeCode===dominant?'dominant':''}">
+      <span class="fc-og">${f.ogham}</span>
+      <span class="fc-nm">${f.letter.toUpperCase()} · ${f.name}</span>
+    </span>`).join('')}
+  </div>`;
+
+  // Couleurs
+  const couleursHtml = s.couleurs.map(c =>
+    `<span class="couleur-dot" style="background:${c.hex}" title="${c.nom}"></span>`
+  ).join('') + `<span class="couleur-names">${s.couleurs.map(c=>c.nom).join(' · ')}</span>`;
+
+  // Poème : convertir balises em
+  const poemeHtml = s.poeme.replace(/\n/g, '<br>');
+
+  const saisonHtml = `
+    <div class="saison-panel">
+      <div class="saison-inner">
+        <div class="saison-top">
+          <div class="roue-wrap">
+            <div class="roue-title">Répartition des Aicme</div>
+            ${wheelSVG}
+          </div>
+          <div class="aicme-bars">${barsHtml}</div>
+        </div>
+        <div class="saison-fete">
+          <div class="fete-glyph">${s.glyph}</div>
+          <div class="fete-meta">
+            <div class="fete-name">${s.fete} — Dominante</div>
+            <div class="fete-date">${s.date}</div>
+            <span class="fete-aicme">Aicme ${dominant} · ${namesAicme[dominant]}</span>
+          </div>
+        </div>
+        <div class="fete-couleurs">${couleursHtml}</div>
+        <div class="fete-poeme">${poemeHtml}</div>
+        <div class="fete-philosophie">${s.philosophie}</div>
+        ${chipsHtml}
+      </div>
+    </div>`;
+
+  // ── Pierre oghamique
+  const stoneHtml = `
+    <div class="stone-wrap" style="margin-top:2.5rem">
+      <div class="ogham-stone">
+        <div class="stone-label">Lecture sur stèle — haut vers bas</div>
+        <div class="stone-body">
+          <div class="stone-spine"></div>
+          <div class="stone-ogham-text">᚛${oghamStr}᚜</div>
+        </div>
+      </div>
+    </div>`;
+
+  // ── Cartes des feda
+  const cardsHtml = `<div class="fid-grid">
+    ${uniqueFeda.map((f, i) => `
+      <div class="fid-card ${f.aicmeCode===dominant?'is-dominant':''}" style="animation-delay:${i*0.08}s">
+        <div class="aicme-badge ${f.aicmeCode===dominant?'is-dominant':''}">${f.aicme}</div>
+        <div class="fid-header">
+          <div class="fid-glyph">${f.ogham}</div>
+          <div class="fid-names">
+            <span class="fid-name-irish">${f.name}</span>
+            <span class="fid-latin-letter">lettre : ${f.letter.toUpperCase()} · <em>${f.oldIrish}</em></span>
+          </div>
+          <span class="fid-phonetic">${f.phonetic}</span>
+        </div>
+        <div class="fid-tree">${f.tree}</div>
+        <div class="fid-etym">${f.etymology}</div>
+        <div class="fid-symbol">${f.symbol}</div>
+      </div>`
+    ).join('')}
+  </div>`;
+
+  const result = document.getElementById('result');
+  result.innerHTML = bannerHtml + saisonHtml + stoneHtml + cardsHtml;
+  result.classList.add('active');
+
+  // Animer les barres
+  setTimeout(() => {
+    result.querySelectorAll('.bar-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 120);
+
+  result.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// ============================================================
+// TABLEAU AICME
+// ============================================================
+const aicmeRef = [
+  { og:'ᚁ',n:'Beith', t:'Bouleau',      f:'Beltaine' },
+  { og:'ᚂ',n:'Luis',  t:'Sorbier',      f:'Beltaine' },
+  { og:'ᚃ',n:'Fearn', t:'Aulne',        f:'Beltaine' },
+  { og:'ᚄ',n:'Sail',  t:'Saule',        f:'Beltaine' },
+  { og:'ᚅ',n:'Nion',  t:'Frêne',        f:'Beltaine' },
+  { og:'ᚆ',n:'Huath', t:'Aubépine',     f:'Lughnasadh' },
+  { og:'ᚇ',n:'Dair',  t:'Chêne',        f:'Lughnasadh' },
+  { og:'ᚈ',n:'Tinne', t:'Houx',         f:'Lughnasadh' },
+  { og:'ᚉ',n:'Coll',  t:'Noisetier',    f:'Lughnasadh' },
+  { og:'ᚊ',n:'Quert', t:'Pommier',      f:'Lughnasadh' },
+  { og:'ᚋ',n:'Muin',  t:'Vigne / Ronce',f:'Samhain' },
+  { og:'ᚌ',n:'Gort',  t:'Lierre',       f:'Samhain' },
+  { og:'ᚍ',n:'Ngéadal',t:'Roseau',      f:'Samhain' },
+  { og:'ᚎ',n:'Straif',t:'Prunellier',   f:'Samhain' },
+  { og:'ᚏ',n:'Ruis',  t:'Sureau',       f:'Samhain' },
+  { og:'ᚐ',n:'Ailm',  t:'Pin / Sapin',  f:'Imbolc' },
+  { og:'ᚑ',n:'Onn',   t:'Ajonc',        f:'Imbolc' },
+  { og:'ᚒ',n:'Ur',    t:'Bruyère',      f:'Imbolc' },
+  { og:'ᚓ',n:'Edad',  t:'Tremble',      f:'Imbolc' },
+  { og:'ᚔ',n:'Idad',  t:'If',           f:'Imbolc' },
+  { og:'ᚚ',n:'Peith', t:'Fusain',       f:'Imbolc (forfeda)' },
+  { og:'ᚙ',n:'Emancholl',t:'Double Noisetier',f:'Lughnasadh (forfeda)' },
+];
+const colMap = { 'Beltaine':'#6abe5e','Lughnasadh':'#c8a030','Samhain':'#8a50a8','Imbolc':'#7ab8d0' };
+document.getElementById('aicmeGrid').innerHTML = aicmeRef.map(a => {
+  const c = Object.keys(colMap).find(k => a.f.startsWith(k)) || 'Imbolc';
+  return `<div class="aicme-item">
+    <span class="og-sm" style="color:${colMap[c]}">${a.og}</span>
+    <span class="fid-n">${a.n}</span>
+    <span class="fid-t" style="color:${colMap[c]}88">— ${a.t} · ${a.f}</span>
+  </div>`;
+}).join('');
+
+// ============================================================
+// LUCIOLES
+// ============================================================
+function initParticles() {
+  const c = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const sz = 1.5 + Math.random() * 2.5;
+    p.style.cssText = `left:${Math.random()*100}%;bottom:0;width:${sz}px;height:${sz}px;
+      --dx:${(Math.random()-0.5)*130}px;
+      animation-delay:${Math.random()*22}s;
+      animation-duration:${12+Math.random()*22}s;
+      background:#7aaa7e;box-shadow:0 0 6px 2px #7aaa7e;`;
+    c.appendChild(p);
+  }
+}
+initParticles();
+</script>
+</body>
+</html>
